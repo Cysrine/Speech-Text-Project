@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speechmatics Transcriber</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 800px; margin: 0 auto; }
+        .controls { margin-bottom: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        #output { white-space: pre-wrap; background: #f9f9f9; padding: 20px; border-radius: 8px; min-height: 100px; }
+        button { cursor: pointer; padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 4px; }
+        button:disabled { background: #ccc; }
+    </style>
+</head>
+<body>
+    <h1>Audio Transcription</h1>
+    
+    <div class="controls">
+        <input type="file" id="audioInput" accept="audio/*,video/*">
+        <button id="transcribeBtn">Upload & Transcribe</button>
+        <p id="status"></p>
+    </div>
+
+    <h3>Result:</h3>
+    <div id="output">Transcription text will appear here...</div>
+
+    <script>
+        const btn = document.getElementById('transcribeBtn');
+        const input = document.getElementById('audioInput');
+        const status = document.getElementById('status');
+        const output = document.getElementById('output');
+
+        btn.addEventListener('click', async () => {
+            if (!input.files[0]) return alert("Please select a file.");
+            
+            const formData = new FormData();
+            formData.append('audio', input.files[0]);
+
+            btn.disabled = true;
+            status.textContent = "Uploading and transcribing... (this may take a moment)";
+            output.textContent = "";
+
+            try {
+                const res = await fetch('/transcribe', { method: 'POST', body: formData });
+                const data = await res.json();
+                
+                status.textContent = "Finished!";
+                output.textContent = data.text || "No text returned.";
+            } catch (err) {
+                console.error(err);
+                status.textContent = "Error occurred. Check console.";
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

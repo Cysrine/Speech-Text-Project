@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Portfolio Speech App</title>
+</head>
+<body>
+    <h1>Speech to Text</h1>
+    <button id="startBtn">Start</button>
+    <button id="stopBtn">Stop</button>
+    <div id="output" style="border:1px solid #ccc; padding:10px; margin-top:10px;"></div>
+
+    <script type="module">
+        // CONCEPT 2: Importing the Brain
+        import { openAsBlob } from "node:fs"; //
+        import { BatchClient } from "@speechmatics/batch-client";
+
+        // CONCEPT 3: The Handshake
+        const API_KEY = 'API Key'; 
+
+        // DOM Elements 
+        // const startBtn = document.getElementById('startBtn');
+        // const stopBtn = document.getElementById('stopBtn');
+        // const outputDiv = document.getElementById('output');
+
+        const client = new BatchClient({
+            apiKey: API_KEY,
+            appId: "nodeJS-example",
+            }); //
+
+        console.log("Sending file for transcription...");
+
+        async function transcribe() {
+            const blob = await openAsBlob("./testFile.m4a");
+            const file = new File([blob], "testFile.m4a");
+
+            const response = await client.transcribe(
+                file,
+                {
+                    transcribtion_config: {
+                        language: "en",
+                        operating_point: "enhanced",
+                    },
+                },
+                "json-v2",
+            );
+
+            console.log("Transcription Finished: ",response);
+
+        }
+        transcribe();
+
+    </script>
+</body>
+</html>
